@@ -87,7 +87,7 @@ window.CODERA = {
         "هوش_مصنوعی",
         "آموزش"
       ],
-      "cover": ""
+      "cover": "assets/img/AI-mokhafaf.png"
     },
     {
       "id": 5,
