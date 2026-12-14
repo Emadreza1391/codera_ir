@@ -117,7 +117,7 @@ window.CODERA = {
         "فوتبال",
         "سرگرمی"
       ],
-      "cover": ""
+      "cover": "assets/img/aparat.png"
     }
   ],
 
