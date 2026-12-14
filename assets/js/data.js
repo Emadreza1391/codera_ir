@@ -458,7 +458,7 @@ window.CODERA = {
       "year": "1404",
       "edition": "ویرایش اول",
       "pages": 169,
-      "cover": "assets/img/python-plus.png",
+      "cover": "assets/img/python-plus.jpg",
       "file": "assets/files/python-plus.pdf",
       "desc": "از آشنایی با زبان برنامه نویسی پایتون و یادگیری زبان برنامه نویسی پایتون تا نوشتن کد های بسیار حرفه ای با پایتون",
       "chapters": [
