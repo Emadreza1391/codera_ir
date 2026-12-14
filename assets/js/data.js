@@ -78,7 +78,7 @@ window.CODERA = {
         "اینترنت_ملی",
         "کسب_و_کار"
       ],
-      "cover": ""
+      "cover": "assets/img/1.png"
     },
     {
       "id": 4,
@@ -186,7 +186,7 @@ window.CODERA = {
       "id": "arduino",
       "icon": "chip",
       "title": "دوره آموزش آردوینو",
-      "level": "",
+      "level": "مقدماتی",
       "desc": "آموزش گام‌به‌گام آردوینو در ۶ جلسه ویدیویی.",
       "cover": "ardouno.png",
       "lessons": [
