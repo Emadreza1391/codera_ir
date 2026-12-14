@@ -67,7 +67,7 @@ window.CODERA = {
         "کدرا",
         "ویدیو_جذاب"
       ],
-      "cover": ""
+      "cover": "assets/img/logo.webp"
     },
     {
       "id": 3,
