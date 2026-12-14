@@ -187,7 +187,7 @@ window.CODERA = {
       "title": "دوره آموزش آردوینو",
       "level": "",
       "desc": "آموزش گام‌به‌گام آردوینو در ۶ جلسه ویدیویی.",
-      "cover": "",
+      "cover": "ardouno.png",
       "lessons": [
         {
           "title": "جلسه اول",
