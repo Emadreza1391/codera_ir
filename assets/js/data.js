@@ -98,7 +98,7 @@ window.CODERA = {
         "موتور_جستجو",
         "آموزش"
       ],
-      "cover": ""
+      "cover": "assets/img/Britina.webp"
     },
     {
       "id": 6,
@@ -118,7 +118,7 @@ window.CODERA = {
         "فوتبال",
         "سرگرمی"
       ],
-      "cover": "assets/img/aparat.png"
+      "cover": "assets/img/10_fotbal.webp"
     }
   ],
 
