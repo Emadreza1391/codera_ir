@@ -33,7 +33,8 @@ window.CODERA = {
   /* ---------- بنرهای صفحه اصلی (اسلایدر) — عکس را در assets/img بگذارید ---------- */
   banners: [
     { img: "assets/img/banner-1.webp", alt: "کُدرا؛ عصر ساختن شروع شده", link: "courses.html" },
-    { img: "assets/img/banner-2.webp", alt: "دوره جامع تولید محتوا توسط اساتید کُدرا", link: "news.html" }
+    { img: "assets/img/banner-2.webp", alt: "دوره جامع تولید محتوا توسط اساتید کُدرا", link: "news.html" },
+    { img: "assets/img/11a3b17f-a12c-4745-8f81-8eca5a57d6ff.png", alt: "اساتید آکادمی آموزشی کُدرا", link: "courses.html" },
   ],
 
   /* ---------- حوزه‌های آموزشی (icon از لیست آیکون‌های سایت) ---------- */
@@ -108,7 +109,7 @@ window.CODERA = {
         "هوش_مصنوعی",
         "چت_جی_پی_تی"
       ],
-      "cover": ""
+      "cover": "assets/img/11a3b17f-a12c-4745-8f81-8eca5a57d6ff.png"
     },
     {
       "id": 7,
@@ -191,7 +192,7 @@ window.CODERA = {
       "title": "دوره آموزش آردوینو",
       "level": "مقدماتی",
       "desc": "آموزش گام‌به‌گام آردوینو در ۶ جلسه ویدیویی.",
-      "cover": "ardouno.png",
+      "cover": "assets/img/ardouno.png",
       "lessons": [
         {
           "title": "جلسه اول",
