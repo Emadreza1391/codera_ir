@@ -120,7 +120,17 @@ window.CODERA = {
         "سرگرمی"
       ],
       "cover": "assets/img/10_fotbal.webp"
-    }
+    },
+    {
+      "id": 8,
+      "title": "آموزش تعویض پس زمینه کروم و لپ تاپ",
+      "aparat": "dcbe324",
+      "tags": [
+        "کروم",
+        "ترفند"
+      ],
+      "cover": "assets/img/ab9eb26e-f1ca-4aaf-bd4a-e4b2f3f2e384.png"
+    },
   ],
 
   /* ---------- اساتید (role: سمت، skills: چیپ‌های تخصص، resume: لیست خط‌به‌خط رزومه) ---------- */
