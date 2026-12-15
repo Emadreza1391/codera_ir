@@ -234,9 +234,9 @@ window.CODERA = {
       "id": "python",
       "icon": "code",
       "title": "دوره آموزش برنامه‌نویسی پایتون",
-      "level": "",
+      "level": "مقدماتی",
       "desc": "آموزش پایتون در ۱۲ جلسه ویدیویی.",
-      "cover": "",
+      "cover": "assets/img/baner-python.jpg",
       "lessons": [
         {
           "title": "جلسه اول",
@@ -292,9 +292,9 @@ window.CODERA = {
       "id": "scratch",
       "icon": "grid",
       "title": "دوره اسکرچ",
-      "level": "",
+      "level": "مقدماتی",
       "desc": "آموزش اسکرچ در ۱۱ جلسه ویدیویی.",
-      "cover": "",
+      "cover": "assets/img/baner-escrach.png",
       "lessons": [
         {
           "title": "جلسه اول",
@@ -346,9 +346,9 @@ window.CODERA = {
       "id": "mobile-app",
       "icon": "app",
       "title": "دوره طراحی اپلیکیشن موبایل",
-      "level": "",
+      "level": "مقدماتی",
       "desc": "آموزش طراحی اپلیکیشن موبایل در ۵ جلسه ویدیویی.",
-      "cover": "",
+      "cover": "assets/img/baner-ap.png",
       "lessons": [
         {
           "title": "جلسه اول",
@@ -376,9 +376,9 @@ window.CODERA = {
       "id": "electronics",
       "icon": "robot",
       "title": "دوره آموزش الکترونیک",
-      "level": "",
+      "level": "مقدماتی",
       "desc": "آموزش الکترونیک و راه‌اندازی درایور موتور L298N.",
-      "cover": "",
+      "cover": "assets/img/baner-elctronic.jpg",
       "lessons": [
         {
           "title": "جلسه اول",
@@ -400,7 +400,7 @@ window.CODERA = {
       "title": "دوره راه‌اندازی کسب‌وکار",
       "level": "",
       "desc": "از انتخاب نام و شعار تا ساخت لوگو و اولین محصول.",
-      "cover": "",
+      "cover": "assets/img/baner-kasb.png",
       "lessons": [
         {
           "title": "انتخاب نام مناسب و خاص برای کسب‌وکار",
