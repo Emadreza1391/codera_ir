@@ -58,7 +58,7 @@ window.CODERA = {
         "چالش",
         "سرگرمی"
       ],
-      "cover": ""
+      "cover": "assets/img/Screenshot 2026-03-14 155503.png"
     },
     {
       "id": 2,
