@@ -129,7 +129,7 @@ window.CODERA = {
         "کروم",
         "ترفند"
       ],
-      "cover": "assets/img/ab9eb26e-f1ca-4aaf-bd4a-e4b2f3f2e384.png"
+      "cover": "assets/img/paszamine.png"
     },
   ],
 
