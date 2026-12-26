@@ -79,3 +79,285 @@ addEventListener('appinstalled',()=>{$('#ins').classList.remove('on');$('#ins2')
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('load',()=>setTimeout(()=>$('#pre').classList.add('off'),350));addEventListener('pageshow',()=>document.body.classList.remove('out'));
 })();
+
+/* =========================================
+   CODERA - SMART SEASONAL SYSTEM
+   Automatic seasons + manual controls
+========================================= */
+
+(() => {
+  "use strict";
+
+  if (window.coderaSeasonalInitialized) return;
+  window.coderaSeasonalInitialized = true;
+
+  const STORAGE_KEY = "codera-season-preference";
+  const MOTION_KEY = "codera-season-motion";
+
+  const seasons = {
+    winter: {
+      name: "زمستان",
+      particles: ["❄", "❅", "❆", "✧"],
+      decoration: "⛄"
+    },
+    spring: {
+      name: "بهار",
+      particles: ["🌸", "❀", "✿", "❁"],
+      decoration: "🌷"
+    },
+    summer: {
+      name: "تابستان",
+      particles: ["☀", "✦", "✧", "✨"],
+      decoration: "🌞"
+    },
+    autumn: {
+      name: "پاییز",
+      particles: ["🍂", "🍁", "🍃"],
+      decoration: "🍁"
+    }
+  };
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #codera-season-panel {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 1002;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.88);
+      color: #263445;
+      border: 1px solid rgba(120,150,180,.25);
+      box-shadow: 0 5px 25px rgba(0,0,0,.12);
+      backdrop-filter: blur(12px);
+      direction: rtl;
+      font-family: inherit;
+    }
+
+    #codera-season-panel select,
+    #codera-season-panel button {
+      font: inherit;
+      border: 1px solid rgba(100,130,160,.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    #codera-season-panel button:hover,
+    #codera-season-panel select:hover {
+      background: rgba(100,160,220,.12);
+    }
+
+    #codera-season-panel select:focus-visible,
+    #codera-season-panel button:focus-visible {
+      outline: 2px solid #4389d8;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      #codera-season-panel {
+        left: 8px;
+        bottom: 8px;
+        gap: 5px;
+        padding: 7px;
+      }
+
+      #codera-season-panel select,
+      #codera-season-panel button {
+        padding: 7px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .season-particle {
+        display: none !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const getAutomaticSeason = () => {
+    const month = new Date().getMonth() + 1;
+
+    if ([12, 1, 2].includes(month)) return "winter";
+    if ([3, 4, 5].includes(month)) return "spring";
+    if ([6, 7, 8].includes(month)) return "summer";
+
+    return "autumn";
+  };
+
+  const readStorage = (key, fallback) => {
+    try {
+      return localStorage.getItem(key) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const saveStorage = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage may be unavailable.
+    }
+  };
+
+  let preference = readStorage(STORAGE_KEY, "auto");
+  let motionEnabled = readStorage(MOTION_KEY, "on") !== "off";
+
+  if (!["auto", ...Object.keys(seasons)].includes(preference)) {
+    preference = "auto";
+  }
+
+  const getCurrentSeason = () =>
+    preference === "auto" ? getAutomaticSeason() : preference;
+
+  const atmosphere = document.createElement("div");
+  atmosphere.className = "seasonal-atmosphere";
+  atmosphere.setAttribute("aria-hidden", "true");
+
+  const decoration = document.createElement("div");
+  decoration.className = "season-decoration";
+  decoration.setAttribute("aria-hidden", "true");
+
+  const panel = document.createElement("div");
+  panel.id = "codera-season-panel";
+
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "انتخاب فصل سایت");
+
+  const options = [
+    ["auto", "فصل خودکار"],
+    ["winter", "زمستان ❄️"],
+    ["spring", "بهار 🌸"],
+    ["summer", "تابستان ☀️"],
+    ["autumn", "پاییز 🍂"]
+  ];
+
+  options.forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  });
+
+  select.value = preference;
+
+  const motionButton = document.createElement("button");
+  motionButton.type = "button";
+  motionButton.setAttribute("aria-label", "روشن یا خاموش کردن انیمیشن‌ها");
+
+  const updateMotionButton = () => {
+    motionButton.textContent = motionEnabled
+      ? "انیمیشن: روشن"
+      : "انیمیشن: خاموش";
+  };
+
+  updateMotionButton();
+
+  panel.append(select, motionButton);
+
+  let particleTimer = null;
+
+  const clearParticles = () => {
+    if (particleTimer) {
+      clearInterval(particleTimer);
+      particleTimer = null;
+    }
+
+    atmosphere.replaceChildren();
+  };
+
+  const createParticle = (season) => {
+    const particle = document.createElement("span");
+    const items = seasons[season].particles;
+
+    particle.className = "season-particle";
+    particle.textContent =
+      items[Math.floor(Math.random() * items.length)];
+
+    particle.style.setProperty(
+      "--particle-left",
+      `${Math.random() * 100}%`
+    );
+
+    particle.style.setProperty(
+      "--particle-speed",
+      `${8 + Math.random() * 9}s`
+    );
+
+    particle.style.setProperty(
+      "--particle-delay",
+      `${Math.random() * 4}s`
+    );
+
+    particle.style.fontSize = `${14 + Math.random() * 14}px`;
+
+    atmosphere.appendChild(particle);
+
+    setTimeout(() => particle.remove(), 18000);
+  };
+
+  const renderSeason = () => {
+    const season = getCurrentSeason();
+
+    document.body.dataset.season = season;
+
+    decoration.textContent =
+      seasons[season].decoration;
+
+    clearParticles();
+
+    if (!motionEnabled ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    // Create a gentle seasonal atmosphere.
+    for (let i = 0; i < 10; i++) {
+      createParticle(season);
+    }
+
+    particleTimer = setInterval(() => {
+      if (atmosphere.childElementCount < 24) {
+        createParticle(season);
+      }
+    }, 850);
+  };
+
+  select.addEventListener("change", () => {
+    preference = select.value;
+    saveStorage(STORAGE_KEY, preference);
+    renderSeason();
+  });
+
+  motionButton.addEventListener("click", () => {
+    motionEnabled = !motionEnabled;
+
+    saveStorage(MOTION_KEY, motionEnabled ? "on" : "off");
+
+    updateMotionButton();
+    renderSeason();
+  });
+
+  const init = () => {
+    document.body.append(atmosphere, decoration, panel);
+    renderSeason();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+
+})();

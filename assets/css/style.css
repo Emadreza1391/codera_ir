@@ -105,3 +105,116 @@ footer{margin-top:60px;position:relative;background:var(--bg2);border-top:1px so
 @media(display-mode:standalone){#ins{display:none!important}}
 html,body{overflow-x:clip;max-width:100%}.hero{overflow:hidden}.orb i+i{inset:2%}.orb i{inset:8%}
 @media(hover:none){#cur{display:none}}
+
+/* =========================================
+   CODERA - Seasonal Themes
+   Seasonal visual system
+========================================= */
+
+:root {
+  --season-primary: #4389d8;
+  --season-secondary: #b9e5ff;
+  --season-glow: rgba(100, 190, 255, .18);
+  --season-background: #f3f9ff;
+}
+
+body {
+  transition:
+    background-color .5s ease,
+    color .5s ease;
+}
+
+body[data-season="winter"] {
+  --season-primary: #4389d8;
+  --season-secondary: #b9e5ff;
+  --season-glow: rgba(100, 190, 255, .2);
+  --season-background: #f1f8ff;
+}
+
+body[data-season="spring"] {
+  --season-primary: #36a879;
+  --season-secondary: #f5b9d1;
+  --season-glow: rgba(80, 190, 140, .18);
+  --season-background: #f5fff8;
+}
+
+body[data-season="summer"] {
+  --season-primary: #ed9b32;
+  --season-secondary: #72d5ed;
+  --season-glow: rgba(255, 180, 60, .2);
+  --season-background: #fffaf0;
+}
+
+body[data-season="autumn"] {
+  --season-primary: #c66b32;
+  --season-secondary: #e9b65c;
+  --season-glow: rgba(210, 125, 45, .2);
+  --season-background: #fff8f0;
+}
+
+.seasonal-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+
+.season-particle {
+  position: absolute;
+  top: -35px;
+  left: var(--particle-left);
+  opacity: .7;
+  pointer-events: none;
+  animation: season-fall var(--particle-speed) linear infinite;
+  animation-delay: var(--particle-delay);
+  will-change: transform;
+}
+
+body[data-season="winter"] .season-particle {
+  color: #8bcfff;
+  text-shadow: 0 0 10px #fff;
+}
+
+body[data-season="spring"] .season-particle {
+  color: #f19abb;
+}
+
+body[data-season="summer"] .season-particle {
+  color: #f5b942;
+}
+
+body[data-season="autumn"] .season-particle {
+  color: #c97835;
+}
+
+@keyframes season-fall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(65px, 110vh, 0) rotate(360deg);
+  }
+}
+
+.season-decoration {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 998;
+  pointer-events: none;
+  font-size: 34px;
+  opacity: .75;
+  filter: drop-shadow(0 3px 8px var(--season-glow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-particle {
+    animation: none !important;
+    display: none;
+  }
+
+  body {
+    transition: none;
+  }
+}
