@@ -1,6 +1,6 @@
 
 import { initializeApp } from
-"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
   getFirestore,
@@ -10,9 +10,9 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// تنظیمات Firebase
+// تنظیمات فعلی پروژه Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyBL0A9XNbUqNkIfN2Zt8lGy3njif9rdCl4",
+  apiKey: "کلید فعلی Firebase خودت را اینجا قرار بده",
   authDomain: "codera-academy-8c3d2.firebaseapp.com",
   projectId: "codera-academy-8c3d2",
   storageBucket: "codera-academy-8c3d2.firebasestorage.app",
@@ -23,7 +23,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// دریافت فقط محتواهای منتشرشده
+const collections = [
+  "courses",
+  "videos",
+  "books",
+  "teachers",
+  "news",
+  "banners"
+];
+
+// دریافت اطلاعات هر مجموعه به‌صورت مستقل
 async function getPublicContent(name) {
   const q = query(
     collection(db, name),
@@ -38,112 +47,113 @@ async function getPublicContent(name) {
   }));
 }
 
-// جلوگیری از حذف اطلاعات قبلی سایت
-function mergeContent(oldItems, newItems, type) {
-  const getKey = item => {
-    if (["courses", "videos", "books"].includes(type)) {
-      return String(item.id ?? item._firestoreId);
+// هماهنگ‌سازی جلسات دوره
+function normalizeLessons(lessons) {
+  if (!Array.isArray(lessons)) return [];
+
+  return lessons.map((lesson, index) => {
+    if (typeof lesson === "string") {
+      return {
+        number: index + 1,
+        title: lesson,
+        aparat: ""
+      };
     }
 
-    if (type === "teachers") {
-      return item.name;
+    return {
+      ...lesson,
+      number: lesson.number || index + 1,
+      title: lesson.title || `جلسه ${index + 1}`,
+      aparat: lesson.aparat || lesson.url || lesson.embed || ""
+    };
+  });
+}
+
+// هماهنگ‌سازی اطلاعات مجموعه‌ها
+function normalizeContent(name, items) {
+  return items.map(item => {
+    const data = { ...item };
+
+    if (["courses", "videos", "books"].includes(name)) {
+      data.id = data.id ?? data._firestoreId;
     }
 
-    if (type === "news") {
-      return item.title || item._firestoreId;
+    if (name === "courses") {
+      data.lessons = normalizeLessons(data.lessons);
+      data.desc = data.desc || "";
+      data.level = data.level || "";
     }
 
-    return item.title || item.link || item._firestoreId;
-  };
-
-  const result = [...oldItems];
-
-  for (const item of newItems) {
-    const key = getKey(item);
-    const index = result.findIndex(x => getKey(x) === key);
-
-    if (index >= 0) {
-      result[index] = { ...result[index], ...item };
-    } else {
-      result.push(item);
+    if (name === "videos") {
+      data.tags = Array.isArray(data.tags) ? data.tags : [];
+      data.aparat = data.aparat || "";
     }
-  }
 
-  return result;
+    if (name === "teachers") {
+      data.skills = Array.isArray(data.skills) ? data.skills : [];
+      data.resume = Array.isArray(data.resume) ? data.resume : [];
+    }
+
+    if (name === "books") {
+      data.chapters = Array.isArray(data.chapters) ? data.chapters : [];
+    }
+
+    if (name === "banners") {
+      data.img = data.img || data.image || "";
+      data.alt = data.alt || data.title || "بنر کُدرا";
+    }
+
+    return data;
+  });
 }
 
 async function startSite() {
-  const collections = [
-    "courses",
-    "videos",
-    "books",
-    "teachers",
-    "news",
-    "banners"
-  ];
+  const D = window.CODERA;
 
-  try {
-    const results = await Promise.all(
-      collections.map(name => getPublicContent(name))
-    );
-
-    const content = Object.fromEntries(
-      collections.map((name, index) => [name, results[index]])
-    );
-
-    const D = window.CODERA;
-
-    // هماهنگ‌سازی ساختار داده‌ها
-    content.courses = content.courses.map(course => ({
-      ...course,
-      lessons: Array.isArray(course.lessons)
-        ? course.lessons.map(lesson =>
-            typeof lesson === "string"
-              ? { title: lesson, aparat: "" }
-              : lesson
-          )
-        : []
-    }));
-
-    content.videos = content.videos.map(video => ({
-      ...video,
-      tags: Array.isArray(video.tags) ? video.tags : []
-    }));
-
-    content.teachers = content.teachers.map(teacher => ({
-      ...teacher,
-      skills: Array.isArray(teacher.skills) ? teacher.skills : [],
-      resume: Array.isArray(teacher.resume) ? teacher.resume : []
-    }));
-
-    content.books = content.books.map(book => ({
-      ...book,
-      chapters: Array.isArray(book.chapters) ? book.chapters : []
-    }));
-
-    // هماهنگ‌سازی نام فیلدهای بنر
-    content.banners = content.banners.map(banner => ({
-      ...banner,
-      img: banner.img || banner.image || "",
-      alt: banner.alt || banner.title || "بنر کُدرا"
-    }));
-
-    // ترکیب محتوای Firebase با اطلاعات قبلی
-    for (const name of collections) {
-      D[name] = mergeContent(D[name] || [], content[name], name);
-    }
-
-    console.log("محتوای Firebase با موفقیت بارگذاری شد.");
-
-  } catch (error) {
-    console.error("خطا در دریافت اطلاعات Firebase:", error);
-    console.warn("سایت با اطلاعات قبلی ادامه می‌دهد.");
+  if (!D) {
+    console.error("اطلاعات اولیه CODERA پیدا نشد.");
+    return;
   }
 
-  // اجرای سایت پس از آماده شدن اطلاعات
-  const script = document.createElement("script");
-  script.src = "assets/js/app.js";
-  document.body.appendChild(script);
+  // هر مجموعه جداگانه دریافت می‌شود.
+  // خطای یک مجموعه مانع دریافت بقیه نمی‌شود.
+  const results = await Promise.all(
+    collections.map(async name => {
+      try {
+        const items = await getPublicContent(name);
+
+        return {
+          name,
+          success: true,
+          items: normalizeContent(name, items)
+        };
+      } catch (error) {
+        console.error(`خطا در دریافت ${name}:`, error);
+
+        return {
+          name,
+          success: false,
+          items: D[name] || []
+        };
+      }
+    })
+  );
+
+  for (const result of results) {
+    // اگر دریافت موفق باشد، اطلاعات Firebase جایگزین
+    // اطلاعات اولیه می‌شود؛ حتی اگر مجموعه خالی باشد.
+    D[result.name] = result.items;
+  }
+
+  console.log("بارگذاری اطلاعات کُدرا انجام شد.");
+
+  // اجرای app.js پس از آماده‌شدن اطلاعات
+  if (!document.querySelector('script[data-codera-app]')) {
+    const script = document.createElement("script");
+    script.src = "assets/js/app.js";
+    script.dataset.coderaApp = "true";
+    document.body.appendChild(script);
+  }
 }
 
 startSite();
