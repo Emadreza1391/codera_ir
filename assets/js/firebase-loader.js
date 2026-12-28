@@ -11,13 +11,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // تنظیمات فعلی پروژه Firebase
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "کلید فعلی Firebase خودت را اینجا قرار بده",
+  apiKey: "AIzaSyBL0A9XNbUqNkIfN2Zt8lGy3njif9rdCl4",
   authDomain: "codera-academy-8c3d2.firebaseapp.com",
   projectId: "codera-academy-8c3d2",
   storageBucket: "codera-academy-8c3d2.firebasestorage.app",
   messagingSenderId: "309681679783",
-  appId: "1:309681679783:web:3f0dea7aeacaedb5c7da82"
+  appId: "1:309681679783:web:3f0dea7aeacaedb5c7da82",
+  measurementId: "G-VYZ1NP7SSF"
 };
 
 const app = initializeApp(firebaseConfig);
