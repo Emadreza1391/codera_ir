@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت | کُدرا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Vazirmatn,sans-serif;background:#0b0819;color:#fff;min-height:100vh}
+    .wrap{width:min(1050px,94%);margin:40px auto}
+    .brand{text-align:center;margin-bottom:28px}
+    .brand h1{color:#a78bfa;margin-bottom:5px}
+    .muted{color:#aaa}
+    .panel{background:#171329;border:1px solid #342b50;border-radius:18px;padding:24px;margin:18px 0}
+    input,button{font:inherit;border-radius:10px;padding:12px;width:100%}
+    input{background:#0e0b1c;color:white;border:1px solid #493d67;margin:8px 0}
+    button{border:0;background:#7954e8;color:white;font-weight:700;cursor:pointer;margin-top:10px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .hidden{display:none!important}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .tile{background:#211b38;border:1px solid #40345d;padding:18px;border-radius:13px}
+    .tile strong{display:block;font-size:25px;color:#b9a2ff}
+    .message{color:#ffb4b4;white-space:pre-wrap}
+    .logout{background:#4b2940}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <h1>CODERA ADMIN</h1>
+      <div class="muted">سامانه مدیریت محتوای مجموعه کُدرا</div>
+    </header>
+
+    <section class="panel" id="loginBox">
+      <h2>ورود مدیر</h2>
+      <p class="muted">برای ورود، اطلاعات حساب مدیر را وارد کنید.</p>
+      <form id="loginForm">
+        <input id="email" type="email" placeholder="ایمیل مدیر" required autocomplete="username">
+        <input id="password" type="password" placeholder="رمز عبور" required autocomplete="current-password">
+        <button id="loginButton" type="submit">ورود به پنل</button>
+      </form>
+      <p id="loginMessage" class="message" role="alert"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="panel">
+        <h2>خوش آمدید!</h2>
+        <p class="muted">به پنل مدیریت مجموعه کُدرا وارد شده‌اید.</p>
+        <p id="adminEmail"></p>
+        <button class="logout" id="logoutButton">خروج از حساب</button>
+      </div>
+      <div class="panel">
+        <h2>بخش‌های مدیریت</h2>
+        <div class="grid">
+          <div class="tile"><strong>01</strong>مدیریت دوره‌ها</div>
+          <div class="tile"><strong>02</strong>مدیریت ویدئوها</div>
+          <div class="tile"><strong>03</strong>مدیریت کتاب‌ها</div>
+          <div class="tile"><strong>04</strong>مدیریت اساتید</div>
+          <div class="tile"><strong>05</strong>مدیریت اطلاعیه‌ها</div>
+          <div class="tile"><strong>06</strong>مدیریت بنرها</div>
+        </div>
+        <p class="muted">امکانات ویرایش و ذخیره‌سازی در مرحله بعد اضافه می‌شوند.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    // اطلاعات Firebase را در مرحله بعد اینجا قرار می‌دهیم.
+    const firebaseConfig = null;
+    const ADMIN_UID = "ADMIN_UID";
+
+    const loginBox = document.getElementById("loginBox");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginMessage = document.getElementById("loginMessage");
+    const loginButton = document.getElementById("loginButton");
+
+    if (!firebaseConfig || firebaseConfig === null || !ADMIN_UID || ADMIN_UID === "ADMIN_UID") {
+      loginMessage.textContent = "اتصال Firebase هنوز تنظیم نشده است. در مرحله بعد آن را تکمیل می‌کنیم.";
+      loginButton.disabled = true;
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      onAuthStateChanged(auth, user => {
+        if (user && user.uid === ADMIN_UID) {
+          loginBox.classList.add("hidden");
+          dashboard.classList.remove("hidden");
+          document.getElementById("adminEmail").textContent = user.email || "";
+        } else {
+          dashboard.classList.add("hidden");
+          loginBox.classList.remove("hidden");
+          if (user) {
+            signOut(auth);
+            loginMessage.textContent = "این حساب اجازه ورود به پنل را ندارد.";
+          }
+        }
+      });
+
+      loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        loginButton.disabled = true;
+        loginMessage.textContent = "";
+        try {
+          await signInWithEmailAndPassword(
+            auth,
+            document.getElementById("email").value.trim(),
+            document.getElementById("password").value
+          );
+        } catch (error) {
+          loginMessage.textContent = "ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.";
+        } finally {
+          loginButton.disabled = false;
+        }
+      });
+
+      document.getElementById("logoutButton").addEventListener("click", () => signOut(auth));
+    }
+  </script>
+</body>
+</html>
