@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -17,7 +18,7 @@ button{cursor:pointer}
 .wrap{width:min(1200px,94%);margin:30px auto}
 .brand{text-align:center;margin-bottom:25px}
 .brand h1{color:#a78bfa;margin:0;font-size:30px}
-.muted{color:#aaa;font-size:13px}
+.muted{color:#aaa;font-size:13px;line-height:2}
 .panel{
   background:#171329;border:1px solid #342b50;
   border-radius:17px;padding:22px;margin:17px 0
@@ -30,12 +31,11 @@ input,textarea,select{
   outline:none
 }
 input:focus,textarea:focus,select:focus{border-color:#a78bfa}
-textarea{min-height:95px;resize:vertical}
+textarea{min-height:95px;resize:vertical;line-height:2}
 label{display:block;font-size:13px;color:#ddd;margin-top:12px}
 button{
   border:0;background:#7954e8;color:white;
-  padding:12px 17px;border-radius:10px;
-  font-weight:700
+  padding:12px 17px;border-radius:10px;font-weight:700
 }
 button:hover{filter:brightness(1.13)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -80,6 +80,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .checkline input{width:auto}
 #editor{scroll-margin-top:15px}
 .empty{text-align:center;color:#aaa;padding:25px}
+.help-box{
+  background:#211b38;border:1px solid #493d67;
+  padding:12px;border-radius:10px;margin-top:10px;
+  color:#c8b9ed;font-size:12px;line-height:2
+}
 @media(max-width:600px){
   .form-grid{grid-template-columns:1fr}
   .form-grid .full{grid-column:auto}
@@ -96,7 +101,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="muted">سامانه مدیریت محتوای مجموعه علمی و آموزشی کُدرا</div>
 </header>
 
-<!-- ورود -->
 <section class="panel" id="loginBox">
   <h2>ورود مدیر</h2>
   <p class="muted">برای ورود به سامانه اطلاعات حساب مدیر را وارد کنید.</p>
@@ -113,7 +117,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p id="loginMessage" class="message"></p>
 </section>
 
-<!-- داشبورد -->
 <section id="dashboard" class="hidden">
 
   <div class="panel">
@@ -132,7 +135,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="grid" id="sections"></div>
   </div>
 
-  <!-- ویرایشگر -->
   <section class="panel hidden" id="editor">
     <div class="topbar">
       <h2 id="editorTitle">مدیریت محتوا</h2>
@@ -242,7 +244,7 @@ const schemas = {
   courses: {
     title: "مدیریت دوره‌ها",
     icon: "01",
-    description: "افزودن و ویرایش دوره‌های آموزشی",
+    description: "افزودن و ویرایش دوره‌های آموزشی و جلسات آپارات",
     fields: [
       ["id","شناسه دوره","text"],
       ["icon","آیکون دوره","text"],
@@ -250,7 +252,7 @@ const schemas = {
       ["level","سطح دوره","text"],
       ["desc","توضیحات دوره","textarea"],
       ["cover","آدرس تصویر کاور","text"],
-      ["lessons","جلسات دوره (هر جلسه در یک خط)","array"]
+      ["lessons","جلسات دوره","lessons"]
     ]
   },
 
@@ -354,10 +356,121 @@ function showMessage(element, message, error = false) {
 function clearForm() {
   contentForm.reset();
   editingId = null;
+
   document.getElementById("formTitle").textContent =
     "افزودن محتوای جدید";
+
   document.getElementById("published").checked = true;
+
   showMessage(document.getElementById("formMessage"), "");
+}
+
+
+/* پردازش لینک یا کد iframe آپارات */
+
+function extractAparatURL(value) {
+  const text = String(value || "").trim();
+
+  if (!text) return "";
+
+  // استخراج آدرس از کد iframe
+  const match = text.match(
+    /<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i
+  );
+
+  let rawURL = match ? match[1] : text;
+
+  // تبدیل آدرس‌های نسبی آپارات به HTTPS
+  if (rawURL.startsWith("//")) {
+    rawURL = "https:" + rawURL;
+  }
+
+  let url;
+
+  try {
+    url = new URL(rawURL);
+  } catch {
+    throw new Error("لینک یا کد iframe آپارات معتبر نیست.");
+  }
+
+  const allowedHosts = [
+    "aparat.com",
+    "www.aparat.com"
+  ];
+
+  if (
+    url.protocol !== "https:" ||
+    !allowedHosts.includes(url.hostname)
+  ) {
+    throw new Error("فقط لینک امن آپارات قابل قبول است.");
+  }
+
+  if (!url.pathname.includes("/video/")) {
+    throw new Error("لینک باید مربوط به ویدئوی آپارات باشد.");
+  }
+
+  return url.href;
+}
+
+
+/* تبدیل متن جلسات به آرایه ساختاریافته */
+
+function parseLessons(value) {
+  const lines = String(value || "")
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  return lines.map((line, index) => {
+    const separator = line.indexOf("|");
+
+    let title;
+    let rawVideo = "";
+
+    if (separator >= 0) {
+      title = line.slice(0, separator).trim();
+      rawVideo = line.slice(separator + 1).trim();
+    } else {
+      title = line;
+    }
+
+    if (!title) {
+      throw new Error(
+        `عنوان جلسه شماره ${index + 1} وارد نشده است.`
+      );
+    }
+
+    const aparat = rawVideo
+      ? extractAparatURL(rawVideo)
+      : "";
+
+    return {
+      number: index + 1,
+      title,
+      aparat
+    };
+  });
+}
+
+
+/* تبدیل جلسات ذخیره‌شده به متن قابل ویرایش */
+
+function formatLessons(lessons) {
+  if (!Array.isArray(lessons)) return "";
+
+  return lessons.map((lesson, index) => {
+
+    // پشتیبانی از جلسات قدیمی متنی
+    if (typeof lesson === "string") {
+      return lesson;
+    }
+
+    const title = lesson.title || `جلسه ${index + 1}`;
+    const aparat = lesson.aparat || "";
+
+    return `${title} | ${aparat}`;
+
+  }).join("\n");
 }
 
 
@@ -369,13 +482,16 @@ function renderSections() {
 
   Object.entries(schemas).forEach(([key, schema]) => {
     const button = document.createElement("button");
+
     button.className = "tile";
+
     button.innerHTML = `
       <strong>${schema.icon}</strong>
       ${escapeHTML(schema.title)}
     `;
 
     button.addEventListener("click", () => openSection(key));
+
     box.appendChild(button);
   });
 }
@@ -386,12 +502,17 @@ renderSections();
 /* باز کردن یک بخش */
 
 async function openSection(key) {
+  if (!schemas[key]) return;
+
   currentCollection = key;
+
   editor.classList.remove("hidden");
 
   const schema = schemas[key];
 
-  document.getElementById("editorTitle").textContent = schema.title;
+  document.getElementById("editorTitle").textContent =
+    schema.title;
+
   document.getElementById("editorDescription").textContent =
     schema.description;
 
@@ -412,7 +533,11 @@ function buildForm(key) {
   schemas[key].fields.forEach(([name, label, type]) => {
     const wrapper = document.createElement("div");
 
-    if (type === "textarea" || type === "array") {
+    if (
+      type === "textarea" ||
+      type === "array" ||
+      type === "lessons"
+    ) {
       wrapper.className = "full";
     }
 
@@ -421,11 +546,24 @@ function buildForm(key) {
 
     let input;
 
-    if (type === "textarea" || type === "array") {
+    if (
+      type === "textarea" ||
+      type === "array" ||
+      type === "lessons"
+    ) {
       input = document.createElement("textarea");
 
       if (type === "array") {
         input.placeholder = "هر مورد را در یک خط وارد کنید";
+      }
+
+      if (type === "lessons") {
+        input.rows = 10;
+
+        input.placeholder =
+`جلسه اول: آشنایی با پایتون | https://www.aparat.com/video/video/embed/videohash/VIDEO_HASH
+جلسه دوم: متغیرها | https://www.aparat.com/video/video/embed/videohash/VIDEO_HASH`;
+
       }
 
     } else {
@@ -438,6 +576,26 @@ function buildForm(key) {
 
     wrapper.appendChild(fieldLabel);
     wrapper.appendChild(input);
+
+    if (type === "lessons") {
+      const help = document.createElement("div");
+
+      help.className = "help-box";
+
+      help.innerHTML = `
+        <strong>راهنمای ثبت جلسات:</strong><br>
+        هر جلسه را در یک خط وارد کن.<br>
+        ابتدا عنوان جلسه، سپس علامت | و بعد لینک Embed آپارات را قرار بده.<br>
+        <br>
+        می‌توانی به‌جای لینک، کد کامل iframe آپارات را نیز وارد کنی.
+        برنامه آدرس src را از آن استخراج می‌کند.<br>
+        <br>
+        اگر جلسه‌ای هنوز ویدئو ندارد، فقط عنوان آن را وارد کن.
+      `;
+
+      wrapper.appendChild(help);
+    }
+
     fieldsBox.appendChild(wrapper);
   });
 }
@@ -446,7 +604,10 @@ function buildForm(key) {
 /* دریافت اطلاعات از Firestore */
 
 async function loadRecords() {
-  recordsBox.innerHTML = '<div class="empty">در حال دریافت اطلاعات...</div>';
+  if (!currentCollection) return;
+
+  recordsBox.innerHTML =
+    '<div class="empty">در حال دریافت اطلاعات...</div>';
 
   try {
     const snapshot = await getDocs(
@@ -465,10 +626,10 @@ async function loadRecords() {
     renderRecords();
 
   } catch (error) {
+    console.error(error);
+
     recordsBox.innerHTML =
       '<div class="empty">خطا در دریافت اطلاعات. اتصال و قوانین Firestore را بررسی کنید.</div>';
-
-    console.error(error);
   }
 }
 
@@ -486,19 +647,37 @@ function renderRecords() {
 
   currentRecords.forEach(record => {
     const card = document.createElement("div");
+
     card.className = "content-card";
 
-    const title = record.title || record.name || record.id || "بدون عنوان";
+    const title =
+      record.title ||
+      record.name ||
+      record.id ||
+      "بدون عنوان";
+
+    const lessonCount =
+      currentCollection === "courses" &&
+      Array.isArray(record.lessons)
+        ? record.lessons.length
+        : null;
 
     card.innerHTML = `
       <div class="topbar">
         <h3>${escapeHTML(title)}</h3>
+
         <span class="badge ${record.published === true ? "" : "off"}">
           ${record.published === true ? "منتشر شده" : "پیش‌نویس"}
         </span>
       </div>
 
       <p>شناسه سند: ${escapeHTML(record.firestoreId)}</p>
+
+      ${
+        lessonCount !== null
+          ? `<p>تعداد جلسات: ${lessonCount}</p>`
+          : ""
+      }
 
       <div class="actions">
         <button class="secondary editButton">ویرایش</button>
@@ -534,7 +713,13 @@ function editRecord(record) {
     const value = record[name];
 
     if (type === "array") {
-      input.value = Array.isArray(value) ? value.join("\n") : "";
+      input.value = Array.isArray(value)
+        ? value.join("\n")
+        : "";
+
+    } else if (type === "lessons") {
+      input.value = formatLessons(value);
+
     } else {
       input.value = value ?? "";
     }
@@ -562,10 +747,13 @@ function editRecord(record) {
 contentForm.addEventListener("submit", async event => {
   event.preventDefault();
 
+  if (!currentCollection) return;
+
   const saveButton = document.getElementById("saveButton");
   const message = document.getElementById("formMessage");
 
   saveButton.disabled = true;
+
   showMessage(message, "در حال ذخیره اطلاعات...");
 
   try {
@@ -573,13 +761,19 @@ contentForm.addEventListener("submit", async event => {
 
     schemas[currentCollection].fields.forEach(([name, label, type]) => {
       const input = contentForm.elements[name];
-      let value = input.value.trim();
+
+      if (!input) return;
+
+      const value = input.value.trim();
 
       if (type === "array") {
         data[name] = value
           .split("\n")
           .map(item => item.trim())
           .filter(Boolean);
+
+      } else if (type === "lessons") {
+        data[name] = parseLessons(value);
 
       } else if (type === "number") {
         data[name] = value === "" ? null : Number(value);
@@ -600,8 +794,6 @@ contentForm.addEventListener("submit", async event => {
         data
       );
 
-      showMessage(message, "اطلاعات با موفقیت ویرایش شد.");
-
     } else {
       data.createdAt = new Date().toISOString();
 
@@ -609,20 +801,20 @@ contentForm.addEventListener("submit", async event => {
         collection(db, currentCollection),
         data
       );
-
-      showMessage(message, "اطلاعات با موفقیت ثبت شد.");
     }
 
     clearForm();
+
     await loadRecords();
 
-    showMessage(message, "عملیات با موفقیت انجام شد.");
+    showMessage(message, "اطلاعات با موفقیت ذخیره شد.");
 
   } catch (error) {
     console.error(error);
+
     showMessage(
       message,
-      "ذخیره اطلاعات ناموفق بود. اتصال یا قوانین Firestore را بررسی کنید.",
+      error.message || "ذخیره اطلاعات ناموفق بود.",
       true
     );
 
@@ -642,7 +834,9 @@ async function removeRecord(id) {
   if (!confirmed) return;
 
   try {
-    await deleteDoc(doc(db, currentCollection, id));
+    await deleteDoc(
+      doc(db, currentCollection, id)
+    );
 
     await loadRecords();
 
@@ -691,6 +885,7 @@ loginForm.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error(error);
+
     showMessage(
       loginMessage,
       "ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.",
