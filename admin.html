@@ -1,80 +1,206 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>پنل مدیریت | کُدرا</title>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Vazirmatn,sans-serif;background:#0b0819;color:#fff;min-height:100vh}
-    .wrap{width:min(1050px,94%);margin:40px auto}
-    .brand{text-align:center;margin-bottom:28px}
-    .brand h1{color:#a78bfa;margin-bottom:5px}
-    .muted{color:#aaa}
-    .panel{background:#171329;border:1px solid #342b50;border-radius:18px;padding:24px;margin:18px 0}
-    input,button{font:inherit;border-radius:10px;padding:12px;width:100%}
-    input{background:#0e0b1c;color:white;border:1px solid #493d67;margin:8px 0}
-    button{border:0;background:#7954e8;color:white;font-weight:700;cursor:pointer;margin-top:10px}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    .hidden{display:none!important}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-    .tile{background:#211b38;border:1px solid #40345d;padding:18px;border-radius:13px}
-    .tile strong{display:block;font-size:25px;color:#b9a2ff}
-    .message{color:#ffb4b4;white-space:pre-wrap}
-    .logout{background:#4b2940}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت | کُدرا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#0b0819;color:#fff;
+  font-family:Vazirmatn,sans-serif;min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1200px,94%);margin:30px auto}
+.brand{text-align:center;margin-bottom:25px}
+.brand h1{color:#a78bfa;margin:0;font-size:30px}
+.muted{color:#aaa;font-size:13px}
+.panel{
+  background:#171329;border:1px solid #342b50;
+  border-radius:17px;padding:22px;margin:17px 0
+}
+.hidden{display:none!important}
+input,textarea,select{
+  width:100%;padding:12px;margin:7px 0;
+  background:#0e0b1c;color:white;
+  border:1px solid #493d67;border-radius:10px;
+  outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:#a78bfa}
+textarea{min-height:95px;resize:vertical}
+label{display:block;font-size:13px;color:#ddd;margin-top:12px}
+button{
+  border:0;background:#7954e8;color:white;
+  padding:12px 17px;border-radius:10px;
+  font-weight:700
+}
+button:hover{filter:brightness(1.13)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#39304e}
+.danger{background:#a13b50}
+.success{background:#21865d}
+.logout{background:#4b2940}
+.message{white-space:pre-wrap;color:#ffb4b4;font-size:13px}
+.status{color:#8ce4b5;font-size:13px;white-space:pre-wrap}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:13px
+}
+.tile{
+  background:#211b38;border:1px solid #40345d;
+  border-radius:13px;padding:17px;text-align:right;
+  color:white;width:100%
+}
+.tile strong{display:block;font-size:25px;color:#b9a2ff}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px
+}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{width:auto;margin:0}
+.content-card{
+  background:#211b38;border:1px solid #40345d;
+  padding:14px;border-radius:12px;margin:10px 0
+}
+.content-card h3{margin:0 0 7px;color:#c5b4ff}
+.content-card p{color:#bbb;font-size:13px;overflow-wrap:anywhere}
+.badge{
+  display:inline-block;padding:4px 9px;border-radius:20px;
+  background:#315b49;color:#a8f0ca;font-size:11px
+}
+.badge.off{background:#563343;color:#ffc1d0}
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px
+}
+.form-grid .full{grid-column:1/-1}
+.checkline{display:flex;align-items:center;gap:10px}
+.checkline input{width:auto}
+#editor{scroll-margin-top:15px}
+.empty{text-align:center;color:#aaa;padding:25px}
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+  .panel{padding:15px}
+}
+</style>
 </head>
+
 <body>
-  <main class="wrap">
-    <header class="brand">
-      <h1>CODERA ADMIN</h1>
-      <div class="muted">سامانه مدیریت محتوای مجموعه کُدرا</div>
-    </header>
+<main class="wrap">
 
-    <section class="panel" id="loginBox">
-      <h2>ورود مدیر</h2>
-      <p class="muted">برای ورود، اطلاعات حساب مدیر را وارد کنید.</p>
-      <form id="loginForm">
-        <input id="email" type="email" placeholder="ایمیل مدیر" required autocomplete="username">
-        <input id="password" type="password" placeholder="رمز عبور" required autocomplete="current-password">
-        <button id="loginButton" type="submit">ورود به پنل</button>
-      </form>
-      <p id="loginMessage" class="message" role="alert"></p>
-    </section>
+<header class="brand">
+  <h1>CODERA ADMIN</h1>
+  <div class="muted">سامانه مدیریت محتوای مجموعه علمی و آموزشی کُدرا</div>
+</header>
 
-    <section id="dashboard" class="hidden">
-      <div class="panel">
-        <h2>خوش آمدید!</h2>
-        <p class="muted">به پنل مدیریت مجموعه کُدرا وارد شده‌اید.</p>
-        <p id="adminEmail"></p>
-        <button class="logout" id="logoutButton">خروج از حساب</button>
+<!-- ورود -->
+<section class="panel" id="loginBox">
+  <h2>ورود مدیر</h2>
+  <p class="muted">برای ورود به سامانه اطلاعات حساب مدیر را وارد کنید.</p>
+
+  <form id="loginForm">
+    <label>ایمیل مدیر</label>
+    <input id="email" type="email" required autocomplete="username">
+
+    <label>رمز عبور</label>
+    <input id="password" type="password" required autocomplete="current-password">
+
+    <button id="loginButton" type="submit">ورود به پنل مدیریت</button>
+  </form>
+  <p id="loginMessage" class="message"></p>
+</section>
+
+<!-- داشبورد -->
+<section id="dashboard" class="hidden">
+
+  <div class="panel">
+    <div class="topbar">
+      <div>
+        <h2>داشبورد مدیریت</h2>
+        <p class="muted">خوش آمدید؛ از این قسمت محتوای سایت را مدیریت کنید.</p>
+        <p id="adminEmail" class="status"></p>
       </div>
-      <div class="panel">
-        <h2>بخش‌های مدیریت</h2>
-        <div class="grid">
-          <div class="tile"><strong>01</strong>مدیریت دوره‌ها</div>
-          <div class="tile"><strong>02</strong>مدیریت ویدئوها</div>
-          <div class="tile"><strong>03</strong>مدیریت کتاب‌ها</div>
-          <div class="tile"><strong>04</strong>مدیریت اساتید</div>
-          <div class="tile"><strong>05</strong>مدیریت اطلاعیه‌ها</div>
-          <div class="tile"><strong>06</strong>مدیریت بنرها</div>
+      <button class="logout" id="logoutButton">خروج از حساب</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>بخش‌های مدیریت</h2>
+    <div class="grid" id="sections"></div>
+  </div>
+
+  <!-- ویرایشگر -->
+  <section class="panel hidden" id="editor">
+    <div class="topbar">
+      <h2 id="editorTitle">مدیریت محتوا</h2>
+      <button class="secondary" id="closeEditor">بستن بخش</button>
+    </div>
+
+    <p class="muted" id="editorDescription"></p>
+
+    <div class="panel">
+      <h3 id="formTitle">افزودن محتوای جدید</h3>
+
+      <form id="contentForm">
+        <div class="form-grid" id="fields"></div>
+
+        <label class="checkline">
+          <input type="checkbox" id="published" checked>
+          انتشار محتوا در سایت
+        </label>
+
+        <div class="actions">
+          <button type="submit" id="saveButton">ذخیره اطلاعات</button>
+          <button type="button" class="secondary" id="cancelEdit">پاک کردن فرم</button>
         </div>
-        <p class="muted">امکانات ویرایش و ذخیره‌سازی در مرحله بعد اضافه می‌شوند.</p>
-      </div>
-    </section>
-  </main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword,
-      onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+        <p id="formMessage" class="status"></p>
+      </form>
+    </div>
 
-    // اطلاعات Firebase را در مرحله بعد اینجا قرار می‌دهیم.
-   
+    <div class="topbar">
+      <h3>فهرست اطلاعات</h3>
+      <button class="secondary" id="refreshButton">به‌روزرسانی فهرست</button>
+    </div>
+
+    <div id="records">
+      <div class="empty">در حال بارگذاری...</div>
+    </div>
+  </section>
+
+  <p id="globalMessage" class="status"></p>
+</section>
+
+</main>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+/* تنظیمات Firebase */
+
 const firebaseConfig = {
   apiKey: "AIzaSyBL0A9XNbUqNkIfN2Zt8lGy3njif9rdCl4",
   authDomain: "codera-academy-8c3d2.firebaseapp.com",
@@ -83,56 +209,537 @@ const firebaseConfig = {
   messagingSenderId: "309681679783",
   appId: "1:309681679783:web:3f0dea7aeacaedb5c7da82",
   measurementId: "G-VYZ1NP7SSF"
-};;
-    const ADMIN_UID = "s3mdIxfMSxgCldNg8Uy2GXtS7aw2";
+};
 
-    const loginBox = document.getElementById("loginBox");
-    const dashboard = document.getElementById("dashboard");
-    const loginForm = document.getElementById("loginForm");
-    const loginMessage = document.getElementById("loginMessage");
-    const loginButton = document.getElementById("loginButton");
+const ADMIN_UID = "s3mdIxfMSxgCldNg8Uy2GXtS7aw2";
 
-    if (!firebaseConfig || firebaseConfig === null || !ADMIN_UID || ADMIN_UID === "ADMIN_UID") {
-      loginMessage.textContent = "اتصال Firebase هنوز تنظیم نشده است. در مرحله بعد آن را تکمیل می‌کنیم.";
-      loginButton.disabled = true;
-    } else {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
 
-      onAuthStateChanged(auth, user => {
-        if (user && user.uid === ADMIN_UID) {
-          loginBox.classList.add("hidden");
-          dashboard.classList.remove("hidden");
-          document.getElementById("adminEmail").textContent = user.email || "";
-        } else {
-          dashboard.classList.add("hidden");
-          loginBox.classList.remove("hidden");
-          if (user) {
-            signOut(auth);
-            loginMessage.textContent = "این حساب اجازه ورود به پنل را ندارد.";
-          }
-        }
-      });
+/* راه‌اندازی Firebase */
 
-      loginForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        loginButton.disabled = true;
-        loginMessage.textContent = "";
-        try {
-          await signInWithEmailAndPassword(
-            auth,
-            document.getElementById("email").value.trim(),
-            document.getElementById("password").value
-          );
-        } catch (error) {
-          loginMessage.textContent = "ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.";
-        } finally {
-          loginButton.disabled = false;
-        }
-      });
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-      document.getElementById("logoutButton").addEventListener("click", () => signOut(auth));
+
+/* عناصر صفحه */
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const loginForm = document.getElementById("loginForm");
+const loginMessage = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
+
+const editor = document.getElementById("editor");
+const fieldsBox = document.getElementById("fields");
+const recordsBox = document.getElementById("records");
+const contentForm = document.getElementById("contentForm");
+
+
+/* تعریف مجموعه‌ها و فیلدها */
+
+const schemas = {
+
+  courses: {
+    title: "مدیریت دوره‌ها",
+    icon: "01",
+    description: "افزودن و ویرایش دوره‌های آموزشی",
+    fields: [
+      ["id","شناسه دوره","text"],
+      ["icon","آیکون دوره","text"],
+      ["title","عنوان دوره","text"],
+      ["level","سطح دوره","text"],
+      ["desc","توضیحات دوره","textarea"],
+      ["cover","آدرس تصویر کاور","text"],
+      ["lessons","جلسات دوره (هر جلسه در یک خط)","array"]
+    ]
+  },
+
+  videos: {
+    title: "مدیریت ویدئوها",
+    icon: "02",
+    description: "مدیریت ویدئوهای آموزشی و محتوای آپارات",
+    fields: [
+      ["id","شناسه ویدئو","text"],
+      ["title","عنوان ویدئو","text"],
+      ["aparat","لینک ویدئو در آپارات","text"],
+      ["tags","برچسب‌ها (هر مورد در یک خط)","array"],
+      ["cover","آدرس تصویر کاور","text"]
+    ]
+  },
+
+  books: {
+    title: "مدیریت کتاب‌ها",
+    icon: "03",
+    description: "افزودن و ویرایش کتاب‌های مجموعه",
+    fields: [
+      ["id","شناسه کتاب","text"],
+      ["title","عنوان کتاب","text"],
+      ["author","نویسنده","text"],
+      ["editor","ویراستار","text"],
+      ["year","سال انتشار","number"],
+      ["edition","نوبت چاپ","text"],
+      ["pages","تعداد صفحات","number"],
+      ["cover","آدرس تصویر جلد","text"],
+      ["file","لینک فایل کتاب","text"],
+      ["desc","توضیحات کتاب","textarea"],
+      ["chapters","فصل‌های کتاب (هر فصل در یک خط)","array"]
+    ]
+  },
+
+  teachers: {
+    title: "مدیریت استادان",
+    icon: "04",
+    description: "مدیریت اطلاعات استادان و مدرسین",
+    fields: [
+      ["name","نام استاد","text"],
+      ["role","سمت یا تخصص","text"],
+      ["photo","آدرس تصویر استاد","text"],
+      ["skills","مهارت‌ها (هر مورد در یک خط)","array"],
+      ["resume","رزومه استاد","textarea"]
+    ]
+  },
+
+  news: {
+    title: "مدیریت اطلاعیه‌ها",
+    icon: "05",
+    description: "مدیریت اخبار و اطلاعیه‌های مجموعه",
+    fields: [
+      ["date","تاریخ","text"],
+      ["title","عنوان اطلاعیه","text"],
+      ["img","آدرس تصویر","text"],
+      ["video","لینک ویدئو","text"],
+      ["text","متن اطلاعیه","textarea"]
+    ]
+  },
+
+  banners: {
+    title: "مدیریت بنرها",
+    icon: "06",
+    description: "مدیریت بنرهای تبلیغاتی و تصویری سایت",
+    fields: [
+      ["title","عنوان بنر","text"],
+      ["subtitle","زیرعنوان بنر","text"],
+      ["image","آدرس تصویر بنر","text"],
+      ["link","لینک مقصد بنر","text"]
+    ]
+  }
+
+};
+
+
+/* وضعیت فعلی */
+
+let currentCollection = "";
+let editingId = null;
+let currentRecords = [];
+
+
+/* ابزارهای کمکی */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function showMessage(element, message, error = false) {
+  element.textContent = message;
+  element.style.color = error ? "#ffb4b4" : "#8ce4b5";
+}
+
+function clearForm() {
+  contentForm.reset();
+  editingId = null;
+  document.getElementById("formTitle").textContent =
+    "افزودن محتوای جدید";
+  document.getElementById("published").checked = true;
+  showMessage(document.getElementById("formMessage"), "");
+}
+
+
+/* ساخت کارت‌های بخش مدیریت */
+
+function renderSections() {
+  const box = document.getElementById("sections");
+  box.innerHTML = "";
+
+  Object.entries(schemas).forEach(([key, schema]) => {
+    const button = document.createElement("button");
+    button.className = "tile";
+    button.innerHTML = `
+      <strong>${schema.icon}</strong>
+      ${escapeHTML(schema.title)}
+    `;
+
+    button.addEventListener("click", () => openSection(key));
+    box.appendChild(button);
+  });
+}
+
+renderSections();
+
+
+/* باز کردن یک بخش */
+
+async function openSection(key) {
+  currentCollection = key;
+  editor.classList.remove("hidden");
+
+  const schema = schemas[key];
+
+  document.getElementById("editorTitle").textContent = schema.title;
+  document.getElementById("editorDescription").textContent =
+    schema.description;
+
+  buildForm(key);
+  clearForm();
+
+  await loadRecords();
+
+  editor.scrollIntoView({behavior:"smooth"});
+}
+
+
+/* ساخت فرم براساس نوع محتوا */
+
+function buildForm(key) {
+  fieldsBox.innerHTML = "";
+
+  schemas[key].fields.forEach(([name, label, type]) => {
+    const wrapper = document.createElement("div");
+
+    if (type === "textarea" || type === "array") {
+      wrapper.className = "full";
     }
-  </script>
+
+    const fieldLabel = document.createElement("label");
+    fieldLabel.textContent = label;
+
+    let input;
+
+    if (type === "textarea" || type === "array") {
+      input = document.createElement("textarea");
+
+      if (type === "array") {
+        input.placeholder = "هر مورد را در یک خط وارد کنید";
+      }
+
+    } else {
+      input = document.createElement("input");
+      input.type = type;
+    }
+
+    input.name = name;
+    input.dataset.type = type;
+
+    wrapper.appendChild(fieldLabel);
+    wrapper.appendChild(input);
+    fieldsBox.appendChild(wrapper);
+  });
+}
+
+
+/* دریافت اطلاعات از Firestore */
+
+async function loadRecords() {
+  recordsBox.innerHTML = '<div class="empty">در حال دریافت اطلاعات...</div>';
+
+  try {
+    const snapshot = await getDocs(
+      collection(db, currentCollection)
+    );
+
+    currentRecords = [];
+
+    snapshot.forEach(item => {
+      currentRecords.push({
+        firestoreId: item.id,
+        ...item.data()
+      });
+    });
+
+    renderRecords();
+
+  } catch (error) {
+    recordsBox.innerHTML =
+      '<div class="empty">خطا در دریافت اطلاعات. اتصال و قوانین Firestore را بررسی کنید.</div>';
+
+    console.error(error);
+  }
+}
+
+
+/* نمایش اطلاعات */
+
+function renderRecords() {
+  recordsBox.innerHTML = "";
+
+  if (!currentRecords.length) {
+    recordsBox.innerHTML =
+      '<div class="empty">هنوز محتوایی در این بخش ثبت نشده است.</div>';
+    return;
+  }
+
+  currentRecords.forEach(record => {
+    const card = document.createElement("div");
+    card.className = "content-card";
+
+    const title = record.title || record.name || record.id || "بدون عنوان";
+
+    card.innerHTML = `
+      <div class="topbar">
+        <h3>${escapeHTML(title)}</h3>
+        <span class="badge ${record.published === true ? "" : "off"}">
+          ${record.published === true ? "منتشر شده" : "پیش‌نویس"}
+        </span>
+      </div>
+
+      <p>شناسه سند: ${escapeHTML(record.firestoreId)}</p>
+
+      <div class="actions">
+        <button class="secondary editButton">ویرایش</button>
+        <button class="danger deleteButton">حذف</button>
+      </div>
+    `;
+
+    card.querySelector(".editButton").addEventListener("click", () => {
+      editRecord(record);
+    });
+
+    card.querySelector(".deleteButton").addEventListener("click", () => {
+      removeRecord(record.firestoreId);
+    });
+
+    recordsBox.appendChild(card);
+  });
+}
+
+
+/* ویرایش اطلاعات */
+
+function editRecord(record) {
+  clearForm();
+
+  editingId = record.firestoreId;
+
+  schemas[currentCollection].fields.forEach(([name, label, type]) => {
+    const input = contentForm.elements[name];
+
+    if (!input) return;
+
+    const value = record[name];
+
+    if (type === "array") {
+      input.value = Array.isArray(value) ? value.join("\n") : "";
+    } else {
+      input.value = value ?? "";
+    }
+  });
+
+  document.getElementById("published").checked =
+    record.published === true;
+
+  document.getElementById("formTitle").textContent =
+    "ویرایش محتوای انتخاب‌شده";
+
+  showMessage(
+    document.getElementById("formMessage"),
+    "اطلاعات برای ویرایش بارگذاری شد."
+  );
+
+  document.getElementById("editorTitle").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+
+/* ذخیره یا ویرایش اطلاعات */
+
+contentForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const saveButton = document.getElementById("saveButton");
+  const message = document.getElementById("formMessage");
+
+  saveButton.disabled = true;
+  showMessage(message, "در حال ذخیره اطلاعات...");
+
+  try {
+    const data = {};
+
+    schemas[currentCollection].fields.forEach(([name, label, type]) => {
+      const input = contentForm.elements[name];
+      let value = input.value.trim();
+
+      if (type === "array") {
+        data[name] = value
+          .split("\n")
+          .map(item => item.trim())
+          .filter(Boolean);
+
+      } else if (type === "number") {
+        data[name] = value === "" ? null : Number(value);
+
+      } else {
+        data[name] = value;
+      }
+    });
+
+    data.published =
+      document.getElementById("published").checked;
+
+    data.updatedAt = new Date().toISOString();
+
+    if (editingId) {
+      await updateDoc(
+        doc(db, currentCollection, editingId),
+        data
+      );
+
+      showMessage(message, "اطلاعات با موفقیت ویرایش شد.");
+
+    } else {
+      data.createdAt = new Date().toISOString();
+
+      await addDoc(
+        collection(db, currentCollection),
+        data
+      );
+
+      showMessage(message, "اطلاعات با موفقیت ثبت شد.");
+    }
+
+    clearForm();
+    await loadRecords();
+
+    showMessage(message, "عملیات با موفقیت انجام شد.");
+
+  } catch (error) {
+    console.error(error);
+    showMessage(
+      message,
+      "ذخیره اطلاعات ناموفق بود. اتصال یا قوانین Firestore را بررسی کنید.",
+      true
+    );
+
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+
+/* حذف اطلاعات */
+
+async function removeRecord(id) {
+  const confirmed = confirm(
+    "آیا مطمئن هستید که می‌خواهید این محتوا را حذف کنید؟"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteDoc(doc(db, currentCollection, id));
+
+    await loadRecords();
+
+    showMessage(
+      document.getElementById("globalMessage"),
+      "محتوا با موفقیت حذف شد."
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    showMessage(
+      document.getElementById("globalMessage"),
+      "حذف اطلاعات انجام نشد. قوانین Firestore را بررسی کنید.",
+      true
+    );
+  }
+}
+
+
+/* دکمه‌های فرم */
+
+document.getElementById("cancelEdit").addEventListener("click", clearForm);
+
+document.getElementById("closeEditor").addEventListener("click", () => {
+  editor.classList.add("hidden");
+});
+
+document.getElementById("refreshButton").addEventListener("click", loadRecords);
+
+
+/* ورود مدیر */
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  loginButton.disabled = true;
+  loginMessage.textContent = "";
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value.trim(),
+      document.getElementById("password").value
+    );
+
+  } catch (error) {
+    console.error(error);
+    showMessage(
+      loginMessage,
+      "ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.",
+      true
+    );
+
+  } finally {
+    loginButton.disabled = false;
+  }
+});
+
+
+/* بررسی وضعیت ورود */
+
+onAuthStateChanged(auth, async user => {
+
+  if (user && user.uid === ADMIN_UID) {
+
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    document.getElementById("adminEmail").textContent =
+      "حساب مدیر: " + (user.email || "");
+
+  } else {
+
+    dashboard.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    editor.classList.add("hidden");
+
+    if (user) {
+      await signOut(auth);
+
+      showMessage(
+        loginMessage,
+        "این حساب اجازه ورود به پنل مدیریت را ندارد.",
+        true
+      );
+    }
+  }
+});
+
+
+/* خروج مدیر */
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+</script>
 </body>
 </html>
